@@ -414,8 +414,9 @@ export default function Analitica({ leads = [], vendedores = [], prereservas = [
       const porMes = months.map(m => {
         const leadsM = cerrados.filter(l => {
           if (l.vendedor !== v.id) return false
-          const d = new Date(l.fecha + 'T12:00:00')
-          return d.getFullYear() === m.year && d.getMonth() === m.month
+          const fv = l.fecha_venta
+          if (!fv) return false
+          return parseInt(fv.slice(0,4)) === m.year && parseInt(fv.slice(5,7)) - 1 === m.month
         })
         const preM = prereservas.filter(p => {
           if (p.vendedor !== v.id) return false
