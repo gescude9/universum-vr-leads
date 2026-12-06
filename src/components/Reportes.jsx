@@ -13,6 +13,8 @@ export default function Reportes({ leads, vendedores, extras, prereservas }) {
   const [vista, setVista] = useState('meses')
   const [mesSeleccionado, setMesSeleccionado] = useState(null)
   const [vendedorSeleccionado, setVendedorSeleccionado] = useState(null)
+  const [preMesSeleccionado, setPreMesSeleccionado] = useState(null)
+  const [preExpSeleccionada, setPreExpSeleccionada] = useState(null)
   const [ventasManuales, setVentasManuales] = useState([])
   const [ano, setAno] = useState(new Date().getFullYear())
 
@@ -171,6 +173,11 @@ export default function Reportes({ leads, vendedores, extras, prereservas }) {
           </button>
           <button className={`btn ${vista === 'vendedores' ? 'btn-primary' : 'btn-ghost'}`} onClick={() => { setVista('vendedores'); setVendedorSeleccionado(null) }}>
             {t('reportes.porVendedor')}
+          </button>
+          <button className={`btn ${vista === 'prereservas' ? 'btn-primary' : 'btn-ghost'}`}
+            onClick={() => setVista('prereservas')}
+            style={{ background: vista === 'prereservas' ? 'rgba(99,179,237,.85)' : '', borderColor: vista === 'prereservas' ? '#63b3ed' : '' }}>
+            📋 Pre-reservas
           </button>
         </div>
       </div>
@@ -538,6 +545,176 @@ export default function Reportes({ leads, vendedores, extras, prereservas }) {
           </div>
         </div>
       )}
+      {vista === 'prereservas' && (() => {
+        const preAnoFiltradas = prereservasArr.filter(p => p.ano === ano)
+
+        const mesesConPre = []
+        for (let i = 0; i < 12; i++) {
+          const preDelMes = preAnoFiltradas.filter(p => p.mes === i + 1)
+          if (preDelMes.length > 0) {
+            mesesConPre.push({ mesIdx: i, nombre: MESES[i], prereservas: preDelMes })
+          }
+        }
+
+        if (mesesConPre.length === 0) {
+          return (
+            <div className="card" style={{ padding: 40, textAlign: 'center', color: 'var(--muted)' }}>
+              No hay pre-reservas registradas en {ano}.
+            </div>
+          )
+        }
+
+        const mesActivo = preMesSeleccionado !== null && mesesConPre.find(m => m.mesIdx === preMesSeleccionado)
+          ? preMesSeleccionado
+          : mesesConPre[0].mesIdx
+
+        const mesData = mesesConPre.find(m => m.mesIdx === mesActivo)
+        const preDelMesActivo = mesData ? mesData.prereservas : []
+
+        const experiencias = [...new Set(preDelMesActivo.map(p => p.experiencia).filter(Boolean))].sort()
+        const expActiva = preExpSeleccionada && experiencias.includes(preExpSeleccionada)
+          ? preExpSeleccionada
+          : experiencias[0] || null
+
+        const preDeExp = expActiva ? preDelMesActivo.filter(p => p.experiencia === expActiva) : []
+        const totalPersonas = preDeExp.reduce((s, p) => s + (Number(p.personas) || 0), 0)
+        const totalMonto = preDeExp.reduce((s, p) => s + (Number(p.monto) || 0), 0)
+        const totalGeneral = preDelMesActivo.reduce((s, p) => s + (Number(p.monto) || 0), 0)
+
+        return (
+          <div>
+            {/* Month tabs */}
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 24 }}>
+              {mesesConPre.map(m => (
+                <button
+                  key={m.mesIdx}
+                  onClick={() => { setPreMesSeleccionado(m.mesIdx); setPreExpSeleccionada(null) }}
+                  style={{
+                    padding: '8px 18px', borderRadius: 'var(--radius-sm)', fontSize: 14, fontWeight: 600,
+                    cursor: 'pointer', border: '1px solid',
+                    background: mesActivo === m.mesIdx ? 'rgba(99,179,237,.2)' : 'var(--panel)',
+                    borderColor: mesActivo === m.mesIdx ? '#63b3ed' : 'var(--border)',
+                    color: mesActivo === m.mesIdx ? '#63b3ed' : 'var(--text)',
+                    transition: '.15s'
+                  }}>
+                  {m.nombre}
+                  <span style={{
+                    marginLeft: 7,
+                    background: mesActivo === m.mesIdx ? 'rgba(99,179,237,.3)' : 'rgba(140,108,255,.12)',
+                    color: mesActivo === m.mesIdx ? '#63b3ed' : 'var(--muted)',
+                    fontSize: 11, fontWeight: 700, padding: '1px 7px', borderRadius: 10
+                  }}>
+                    {m.prereservas.length}
+                  </span>
+                </button>
+              ))}
+            </div>
+
+            {/* Summary card for the month */}
+            <div className="card" style={{ marginBottom: 20, padding: '14px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+              <div>
+                <div style={{ color: 'var(--muted)', fontSize: 13 }}>{MESES[mesActivo]} {ano} — Pre-reservas totales</div>
+                <div style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: 24, fontWeight: 700, color: '#63b3ed' }}>{money(totalGeneral)}</div>
+              </div>
+              <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap' }}>
+                {experiencias.map(exp => {
+                  const expPre = preDelMesActivo.filter(p => p.experiencia === exp)
+                  const expMonto = expPre.reduce((s, p) => s + (Number(p.monto) || 0), 0)
+                  const expPersonas = expPre.reduce((s, p) => s + (Number(p.personas) || 0), 0)
+                  return (
+                    <div key={exp} style={{ textAlign: 'center', cursor: 'pointer' }} onClick={() => setPreExpSeleccionada(exp)}>
+                      <div style={{ fontSize: 11, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '.05em' }}>{exp}</div>
+                      <div style={{ fontFamily: 'Space Grotesk, sans-serif', fontWeight: 700, fontSize: 18, color: '#63b3ed' }}>{money(expMonto)}</div>
+                      <div style={{ fontSize: 11, color: 'var(--muted)' }}>{expPre.length} pre-reserva{expPre.length !== 1 ? 's' : ''} · {expPersonas}p</div>
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+
+            {/* Experiencia sub-tabs */}
+            {experiencias.length > 0 && (
+              <div>
+                <div style={{ display: 'flex', gap: 0, flexWrap: 'wrap', marginBottom: 0, borderBottom: '2px solid var(--border)' }}>
+                  {experiencias.map(exp => (
+                    <button
+                      key={exp}
+                      onClick={() => setPreExpSeleccionada(exp)}
+                      style={{
+                        padding: '10px 22px', fontSize: 13, fontWeight: 600, cursor: 'pointer',
+                        border: 'none', background: 'transparent',
+                        borderBottom: expActiva === exp ? '2px solid #63b3ed' : '2px solid transparent',
+                        color: expActiva === exp ? '#63b3ed' : 'var(--muted)',
+                        marginBottom: -2, transition: '.15s'
+                      }}>
+                      {exp}
+                      <span style={{
+                        marginLeft: 6, fontSize: 11, padding: '1px 7px', borderRadius: 10, fontWeight: 700,
+                        background: expActiva === exp ? 'rgba(99,179,237,.2)' : 'rgba(140,108,255,.1)',
+                        color: expActiva === exp ? '#63b3ed' : 'var(--muted)'
+                      }}>
+                        {preDelMesActivo.filter(p => p.experiencia === exp).length}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+
+                {expActiva && (
+                  <div style={{ paddingTop: 20 }}>
+                    {/* KPI summary */}
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12, marginBottom: 20 }}>
+                      {[
+                        { label: 'Pre-reservas', value: preDeExp.length, color: '#63b3ed', fmt: v => v },
+                        { label: 'Total personas', value: totalPersonas, color: 'var(--purple)', fmt: v => v + ' personas' },
+                        { label: 'Total monto', value: totalMonto, color: 'var(--good)', fmt: money },
+                      ].map(kpi => (
+                        <div key={kpi.label} className="card" style={{ padding: '14px 18px', textAlign: 'center' }}>
+                          <div style={{ color: 'var(--muted)', fontSize: 12, marginBottom: 4 }}>{kpi.label}</div>
+                          <div style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: 22, fontWeight: 700, color: kpi.color }}>
+                            {kpi.fmt(kpi.value)}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="table-wrap">
+                      <table>
+                        <thead><tr>
+                          <th>#</th><th>Cliente</th><th>Personas</th><th>Vendedor</th><th>Monto</th><th>Notas</th>
+                        </tr></thead>
+                        <tbody>
+                          {preDeExp.map((p, idx) => (
+                            <tr key={p.id}>
+                              <td style={{ color: 'var(--muted)', fontSize: 12 }}>{idx + 1}</td>
+                              <td data-label="Cliente" className="strong">{p.nombre}</td>
+                              <td data-label="Personas" style={{ color: 'var(--purple)', fontWeight: 600 }}>{p.personas}p</td>
+                              <td data-label="Vendedor">{vName(p.vendedor)}</td>
+                              <td data-label="Monto" style={{ color: '#63b3ed', fontWeight: 600 }}>{money(p.monto)}</td>
+                              <td data-label="Notas" style={{ color: 'var(--muted)', fontSize: 12, maxWidth: 300 }}>
+                                {p.notas ? p.notas.split('\n').slice(0, 3).join(' · ') : '—'}
+                              </td>
+                            </tr>
+                          ))}
+                          <tr style={{ borderTop: '2px solid var(--border)', background: 'rgba(99,179,237,.05)' }}>
+                            <td colSpan={2} style={{ color: 'var(--muted)', fontSize: 12, padding: '12px 16px', fontWeight: 600 }}>
+                              TOTAL — {expActiva}
+                            </td>
+                            <td style={{ color: 'var(--purple)', fontWeight: 700, padding: '12px 16px' }}>{totalPersonas} personas</td>
+                            <td></td>
+                            <td style={{ color: '#63b3ed', fontWeight: 700, padding: '12px 16px' }}>{money(totalMonto)}</td>
+                            <td></td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )
+      })()}
+
     </section>
   )
 }
