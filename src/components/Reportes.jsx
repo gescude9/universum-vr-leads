@@ -620,12 +620,11 @@ export default function Reportes({ leads, vendedores, extras, prereservas }) {
                 {experiencias.map(exp => {
                   const expPre = preDelMesActivo.filter(p => p.experiencia === exp)
                   const expMonto = expPre.reduce((s, p) => s + (Number(p.monto) || 0), 0)
-                  const expPersonas = expPre.reduce((s, p) => s + (Number(p.personas) || 0), 0)
                   return (
                     <div key={exp} style={{ textAlign: 'center', cursor: 'pointer' }} onClick={() => setPreExpSeleccionada(exp)}>
                       <div style={{ fontSize: 11, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '.05em' }}>{exp}</div>
                       <div style={{ fontFamily: 'Space Grotesk, sans-serif', fontWeight: 700, fontSize: 18, color: '#63b3ed' }}>{money(expMonto)}</div>
-                      <div style={{ fontSize: 11, color: 'var(--muted)' }}>{expPre.length} pre-reserva{expPre.length !== 1 ? 's' : ''} · {expPersonas}p</div>
+                      <div style={{ fontSize: 11, color: 'var(--muted)' }}>{expPre.length} pre-reserva{expPre.length !== 1 ? 's' : ''}</div>
                     </div>
                   )
                 })}
@@ -662,10 +661,9 @@ export default function Reportes({ leads, vendedores, extras, prereservas }) {
                 {expActiva && (
                   <div style={{ paddingTop: 20 }}>
                     {/* KPI summary */}
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12, marginBottom: 20 }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 12, marginBottom: 20 }}>
                       {[
                         { label: 'Pre-reservas', value: preDeExp.length, color: '#63b3ed', fmt: v => v },
-                        { label: 'Total personas', value: totalPersonas, color: 'var(--purple)', fmt: v => v + ' personas' },
                         { label: 'Total monto', value: totalMonto, color: 'var(--good)', fmt: money },
                       ].map(kpi => (
                         <div key={kpi.label} className="card" style={{ padding: '14px 18px', textAlign: 'center' }}>
@@ -680,14 +678,13 @@ export default function Reportes({ leads, vendedores, extras, prereservas }) {
                     <div className="table-wrap">
                       <table>
                         <thead><tr>
-                          <th>#</th><th>Cliente</th><th>Personas</th><th>Vendedor</th><th>Monto</th><th>Notas</th>
+                          <th>#</th><th>Cliente</th><th>Vendedor</th><th>Monto</th><th>Notas</th>
                         </tr></thead>
                         <tbody>
                           {preDeExp.map((p, idx) => (
                             <tr key={p.id}>
                               <td style={{ color: 'var(--muted)', fontSize: 12 }}>{idx + 1}</td>
                               <td data-label="Cliente" className="strong">{p.nombre}</td>
-                              <td data-label="Personas" style={{ color: 'var(--purple)', fontWeight: 600 }}>{p.personas}p</td>
                               <td data-label="Vendedor">{vName(p.vendedor)}</td>
                               <td data-label="Monto" style={{ color: '#63b3ed', fontWeight: 600 }}>{money(p.monto)}</td>
                               <td data-label="Notas" style={{ color: 'var(--muted)', fontSize: 12, maxWidth: 300 }}>
@@ -696,11 +693,9 @@ export default function Reportes({ leads, vendedores, extras, prereservas }) {
                             </tr>
                           ))}
                           <tr style={{ borderTop: '2px solid var(--border)', background: 'rgba(99,179,237,.05)' }}>
-                            <td colSpan={2} style={{ color: 'var(--muted)', fontSize: 12, padding: '12px 16px', fontWeight: 600 }}>
+                            <td colSpan={3} style={{ color: 'var(--muted)', fontSize: 12, padding: '12px 16px', fontWeight: 600 }}>
                               TOTAL — {expActiva}
                             </td>
-                            <td style={{ color: 'var(--purple)', fontWeight: 700, padding: '12px 16px' }}>{totalPersonas} personas</td>
-                            <td></td>
                             <td style={{ color: '#63b3ed', fontWeight: 700, padding: '12px 16px' }}>{money(totalMonto)}</td>
                             <td></td>
                           </tr>
