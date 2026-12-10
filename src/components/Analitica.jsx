@@ -1,6 +1,6 @@
 import { useMemo, useState, useRef, useEffect } from 'react'
 import { supabase } from '../supabaseClient'
-import { money } from '../lib/helpers'
+import { money, comisionDe, pctDe } from '../lib/helpers'
 
 const DIAS_SHORT = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb']
 const MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic']
@@ -221,8 +221,8 @@ function VendedorPerf({ vendedores, money }) {
                 const isActive = sel && sel.vid === v.id && sel.mi === mi
                 return (
                   <div key={mi}
-                    onClick={() => m.eventos > 0 && toggle(v.id, mi)}
-                    style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', height: '100%', justifyContent: 'flex-end', cursor: m.eventos > 0 ? 'pointer' : 'default' }}
+                    onClick={() => m.leadsDetalle.length > 0 && toggle(v.id, mi)}
+                    style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', height: '100%', justifyContent: 'flex-end', cursor: m.leadsDetalle.length > 0 ? 'pointer' : 'default' }}
                     title={`${m.label}: $${Math.round(m.value).toLocaleString()} · ${m.eventos} eventos`}>
                     <div style={{
                       width: '80%',
@@ -251,13 +251,16 @@ function VendedorPerf({ vendedores, money }) {
             {selMes && selMes.leadsDetalle && selMes.leadsDetalle.length > 0 && (
               <div style={{ marginTop: 12, borderTop: `1px solid ${v.color}33`, paddingTop: 10 }}>
                 <div style={{ fontSize: 10, fontWeight: 700, color: v.color, marginBottom: 6, textTransform: 'uppercase', letterSpacing: '.06em' }}>
-                  {selMes.label} · {selMes.eventos} evento{selMes.eventos !== 1 ? 's' : ''} · ${Math.round(selMes.value).toLocaleString()}
+                  {selMes.label} · {selMes.eventos} evento{selMes.eventos !== 1 ? 's' : ''}{selMes.nExtras ? ` · ${selMes.nExtras} extra${selMes.nExtras !== 1 ? 's' : ''}` : ''}{selMes.nPre ? ` · ${selMes.nPre} pre-reserva${selMes.nPre !== 1 ? 's' : ''}` : ''} · ${Math.round(selMes.value).toLocaleString()}
                 </div>
                 {selMes.leadsDetalle.map(l => (
                   <div key={l.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '5px 0', borderBottom: '1px solid rgba(255,255,255,.04)' }}>
                     <div>
-                      <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text)' }}>{l.nombre}</div>
-                      <div style={{ fontSize: 10, color: 'var(--muted)' }}>{l.fecha || ''} {l.hora ? '· ' + l.hora.slice(0,5) : ''} {l.personas ? '· ' + l.personas + 'p' : ''}</div>
+                      <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text)' }}>
+                        {l.tipo && <span style={{ background: l.tipo === 'EXTRA' ? 'rgba(168,85,247,.15)' : 'rgba(99,179,237,.15)', color: l.tipo === 'EXTRA' ? 'var(--purple)' : 'var(--blue)', fontSize: 9, fontWeight: 700, padding: '1px 5px', borderRadius: 3, marginRight: 5 }}>{l.tipo}</span>}
+                        {l.nombre}
+                      </div>
+                      <div style={{ fontSize: 10, color: 'var(--muted)' }}>{l.tipo === 'PRE' ? (l.experiencia || '') + (l.personas ? ' · ' + l.personas + 'p' : '') : l.tipo === 'EXTRA' ? 'Extra' : <>{l.fecha || ''} {l.hora ? '· ' + l.hora.slice(0,5) : ''} {l.personas ? '· ' + l.personas + 'p' : ''}</>}</div>
                     </div>
                     <div style={{ textAlign: 'right' }}>
                       <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--blue)' }}>{money(l.monto_cerrado)}</div>
@@ -267,7 +270,10 @@ function VendedorPerf({ vendedores, money }) {
                 ))}
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 8, marginTop: 2 }}>
                   <div style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 600 }}>Total comisión {selMes.label}</div>
-                  <div style={{ fontSize: 14, fontWeight: 800, color: 'var(--good)' }}>{money(selMes.comision)}</div>
+                  <div style={{ fontSize: 14, fontWeight: 800, color: 'var(--good)' }}>{money(selMes.comision.toFixed(2))}</div>
+                </div>
+                <div style={{ fontSize: 10, color: 'var(--muted)', textAlign: 'right' }}>
+                  eventos {money(selMes.comEventos.toFixed(2))} · extras {money(selMes.comExtras.toFixed(2))} · pre-reservas {money(selMes.comPre.toFixed(2))}
                 </div>
               </div>
             )}
@@ -422,14 +428,25 @@ export default function Analitica({ leads = [], vendedores = [], prereservas = [
           if (p.vendedor !== v.id) return false
           return p.ano === m.year && p.mes === m.month + 1
         })
+        const exM = extras.filter(e => e.vendedor === v.id && e.ano === m.year && e.mes === m.month + 1)
+        const pct = pctDe(vendedores, v.id)
         const totalLeads = leadsM.reduce((s, l) => s + (Number(l.monto_cerrado) || 0), 0)
         const totalPre = preM.reduce((s, p) => s + (Number(p.monto) || 0), 0)
+        const totalEx = exM.reduce((s, e) => s + (Number(e.monto) || 0), 0)
+        const comEventos = leadsM.reduce((s, l) => s + (Number(l.comision) || 0), 0)
+        const comExtras = exM.reduce((s, e) => s + comisionDe(e.monto, pct), 0)
+        const comPre = preM.reduce((s, p) => s + comisionDe(p.monto, pct), 0)
+        const extrasDetalle = exM.map(e => ({ id: 'ex-' + e.id, tipo: 'EXTRA', nombre: e.nombre, monto_cerrado: e.monto, comision: comisionDe(e.monto, pct) }))
+        const preDetalle = preM.map(p => ({ id: 'pr-' + p.id, tipo: 'PRE', nombre: p.nombre, experiencia: p.experiencia, personas: p.personas, monto_cerrado: p.monto, comision: comisionDe(p.monto, pct) }))
         return {
           label: m.label,
-          value: totalLeads + totalPre,
+          value: totalLeads + totalPre + totalEx,
           eventos: leadsM.length,
-          comision: leadsM.reduce((s, l) => s + (Number(l.comision) || 0), 0),
-          leadsDetalle: leadsM.sort((a,b) => (a.fecha||'').localeCompare(b.fecha||'')),
+          nExtras: exM.length,
+          nPre: preM.length,
+          comision: comEventos + comExtras + comPre,
+          comEventos, comExtras, comPre,
+          leadsDetalle: [...leadsM.sort((a,b) => (a.fecha||'').localeCompare(b.fecha||'')), ...extrasDetalle, ...preDetalle],
         }
       })
       const totalAno = porMes.reduce((s, m) => s + m.value, 0)
@@ -438,7 +455,7 @@ export default function Analitica({ leads = [], vendedores = [], prereservas = [
       return { ...v, color, porMes, totalAno, totalEventos, totalComision }
     }).filter(v => v.totalAno > 0 || v.totalEventos > 0)
       .sort((a, b) => b.totalAno - a.totalAno)
-  }, [cerrados, vendedores, prereservas])
+  }, [cerrados, vendedores, prereservas, extras])
 
   const [filtroActivo, setFiltroActivo] = useState(null) // { titulo, leads }
   const desglosRef = useRef(null)
