@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import LanguageToggle from './LanguageToggle'
 import GoogleCalendarBtn from './GoogleCalendarBtn'
 
-export default function Sidebar({ view, setView, email, onLogout, gcal, onImportar, onSheetsImport, isViewer }) {
+export default function Sidebar({ view, setView, email, onLogout, gcal, onImportar, onSheetsImport, isViewer, puedeVerAnalitica = true }) {
   const { t } = useTranslation()
 
   const ITEMS = [
@@ -15,7 +15,7 @@ export default function Sidebar({ view, setView, email, onLogout, gcal, onImport
     { id: 'extras',      label: 'Extras',              ic: '➕' },
     { id: 'prereservas', label: 'Pre-reservas',        ic: '📋' },
     { id: 'analitica',   label: 'Analítica',           ic: '📈' },
-  ]
+  ].filter(it => it.id !== 'analitica' || puedeVerAnalitica)
 
   return (
     <aside className="sidebar">

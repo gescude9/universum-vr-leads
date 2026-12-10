@@ -37,6 +37,9 @@ export default function App() {
   const gcal = useGoogleCalendar()
   const [session, setSession] = useState(null)
   const isViewer = session?.user?.user_metadata?.rol === "viewer" || session?.user?.app_metadata?.rol === "viewer"
+  // Cuentas que no ven la sección Analítica
+  const SIN_ANALITICA = ['reynaldo@universumvr.com', 'reyoehp98@gmail.com']
+  const puedeVerAnalitica = !SIN_ANALITICA.includes((session?.user?.email || '').toLowerCase())
   const [authReady, setAuthReady] = useState(false)
 
   const [leads, setLeads] = useState([])
@@ -381,6 +384,7 @@ export default function App() {
           view={view}
           setView={setView}
           email={session.user?.email}
+          puedeVerAnalitica={puedeVerAnalitica}
           isViewer={isViewer}
           onLogout={logout}
           gcal={gcal}
@@ -447,7 +451,7 @@ export default function App() {
               isViewer={isViewer}
             />
           )}
-          {view === 'analitica' && (
+          {view === 'analitica' && puedeVerAnalitica && (
             <Analitica leads={leadsC} vendedores={vendedores} prereservas={prereservas} extras={extras} />
           )}
         </main>
