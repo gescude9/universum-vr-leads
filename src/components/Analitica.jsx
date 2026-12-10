@@ -420,7 +420,7 @@ export default function Analitica({ leads = [], vendedores = [], prereservas = [
       const porMes = months.map(m => {
         const leadsM = cerrados.filter(l => {
           if (l.vendedor !== v.id) return false
-          const fv = l.fecha_venta
+          const fv = l.fecha_venta || l.fecha // sin fecha de venta: usar la fecha del evento
           if (!fv) return false
           return parseInt(fv.slice(0,4)) === m.year && parseInt(fv.slice(5,7)) - 1 === m.month
         })
