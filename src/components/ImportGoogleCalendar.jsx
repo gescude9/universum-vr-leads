@@ -1,3 +1,4 @@
+import { comisionDe } from '../lib/helpers'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -162,7 +163,7 @@ export default function ImportGoogleCalendar({ gcal, vendedores, onImportar, onC
         estado:         'Cerrado',
         monto_estimado: ev.montoCerrado,
         monto_cerrado:  ev.montoCerrado,
-        comision:       +(ev.montoCerrado * 0.93 * 0.10).toFixed(2),
+        comision:       comisionDe(ev.montoCerrado, 10),
         notas:          ev.notas,
       })
       count++

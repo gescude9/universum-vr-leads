@@ -1,6 +1,16 @@
 import { PRECIOS, DURACION, ADICIONAL, BASES_PERSONAS } from '../constants'
 
 export const money = (n) => '$' + (Number(n) || 0).toLocaleString('en-US')
+// Los montos registrados YA incluyen ITBMS (7%). La comisión se calcula sobre el monto sin ITBMS:
+// comisión = monto ÷ 1.07 × % del vendedor
+export const ITBMS = 0.07
+export function sinItbms(monto) { return (Number(monto) || 0) / (1 + ITBMS) }
+export function comisionDe(monto, pct) { return +(sinItbms(monto) * (Number(pct) || 0) / 100).toFixed(2) }
+export function pctDe(vendedores, id) {
+  const v = (vendedores || []).find(x => x.id === id)
+  return v?.comision_pct != null ? Number(v.comision_pct) : 10
+}
+
 export const todayISO = () => new Date().toISOString().slice(0, 10)
 
 export function fmtFecha(iso) {

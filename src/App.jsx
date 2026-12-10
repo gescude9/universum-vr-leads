@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { supabase, supabaseConfigurado } from './supabaseClient'
 import {
   getLeads, getVendedores,
@@ -10,7 +10,7 @@ import { getExtras, createExtra, updateExtra, deleteExtra } from './lib/dataExtr
 import { getPrereservas, createPrereserva, updatePrereserva, deletePrereserva } from './lib/dataPrereservas'
 import LeadsSheet from './components/LeadsSheet'
 import { COMISION } from './constants'
-import { ultimaHoraInicio, hayConflicto } from './lib/helpers'
+import { ultimaHoraInicio, hayConflicto, comisionDe, pctDe } from './lib/helpers'
 
 import { useTranslation } from 'react-i18next'
 import { useGoogleCalendar } from './hooks/useGoogleCalendar'
@@ -44,6 +44,11 @@ export default function App() {
   const [vendedores, setVendedores] = useState([])
   const [extras, setExtras] = useState([])
   const [prereservas, setPrereservas] = useState([])
+  // Comisión siempre recalculada con la misma fórmula (monto ÷ 1.07 × %), sin depender del valor guardado
+  const leadsC = useMemo(() => leads.map(l => ({
+    ...l,
+    comision: l.estado === 'Cerrado' ? comisionDe(l.monto_cerrado, pctDe(vendedores, l.vendedor)) : 0,
+  })), [leads, vendedores])
   const [dataReady, setDataReady] = useState(false)
 
   const [view, setView] = useState('dashboard')
@@ -186,7 +191,7 @@ export default function App() {
 
     payload.comision =
       payload.estado === 'Cerrado'
-        ? +((Number(payload.monto_cerrado) || 0) * (vendedores.find(v => v.id === payload.vendedor)?.comision_pct / 100 || COMISION)).toFixed(2)
+        ? comisionDe(payload.monto_cerrado, pctDe(vendedores, payload.vendedor))
         : 0
     if (payload.estado === 'Cerrado' && !payload.fecha_venta) {
       const ahora = new Date()
@@ -385,11 +390,11 @@ export default function App() {
         />
         <main className="main">
           {view === 'dashboard' && (
-            <Dashboard leads={leads} vendedores={vendedores} extras={extras} prereservas={prereservas} onNewLead={() => openNewLead()} isViewer={isViewer} setView={setView} setFiltroEstado={setFiltroEstadoLeads} />
+            <Dashboard leads={leadsC} vendedores={vendedores} extras={extras} prereservas={prereservas} onNewLead={() => openNewLead()} isViewer={isViewer} setView={setView} setFiltroEstado={setFiltroEstadoLeads} />
           )}
           {view === 'leads' && (
             <Leads
-              leads={leads}
+              leads={leadsC}
               vendedores={vendedores}
               prereservas={prereservas}
               onNew={() => openNewLead()}
@@ -409,7 +414,7 @@ export default function App() {
           {view === 'vendedores' && (
             <Vendedores
               vendedores={vendedores}
-              leads={leads}
+              leads={leadsC}
               onNew={() => setVendModal({ vendedor: null })}
               isViewer={isViewer}
               onEdit={(v) => setVendModal({ vendedor: v })}
@@ -417,7 +422,7 @@ export default function App() {
             />
           )}
           {view === 'reportes' && (
-            <Reportes leads={leads} vendedores={vendedores} extras={extras} prereservas={prereservas} />
+            <Reportes leads={leadsC} vendedores={vendedores} extras={extras} prereservas={prereservas} />
           )}
           {view === 'calendario' && (
             <Calendario leads={leads} onNew={openNewLead} onEdit={openEditLead} isViewer={isViewer} />
@@ -443,7 +448,7 @@ export default function App() {
             />
           )}
           {view === 'analitica' && (
-            <Analitica leads={leads} vendedores={vendedores} prereservas={prereservas} extras={extras} />
+            <Analitica leads={leadsC} vendedores={vendedores} prereservas={prereservas} extras={extras} />
           )}
         </main>
       </div>

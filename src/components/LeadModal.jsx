@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { COMISION, ESTADOS, PAQUETES, PREMIUM, DURACION } from '../constants'
-import { precioDe, desglosePrecio, horasDe, todayISO, money } from '../lib/helpers'
+import { precioDe, desglosePrecio, horasDe, todayISO, money, comisionDe } from '../lib/helpers'
 
 export default function LeadModal({ lead, preset, vendedores, onSave, onClose, onDelete, saving }) {
   const { t } = useTranslation()
@@ -33,7 +33,7 @@ export default function LeadModal({ lead, preset, vendedores, onSave, onClose, o
   const desglose = desglosePrecio(f.paquete, f.personas)
   const vendedorObj = vendedores.find(v => v.id === f.vendedor)
   const pct = vendedorObj?.comision_pct != null ? Number(vendedorObj.comision_pct) / 100 : COMISION
-  const comision = +((Number(f.monto_cerrado) || 0) * 0.93 * pct).toFixed(2)
+  const comision = comisionDe(f.monto_cerrado, pct * 100)
 
   function setFecha(v) {
     const lista = horasDe(v)

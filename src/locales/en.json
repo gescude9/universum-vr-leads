@@ -84,7 +84,7 @@
     "cerrado": "Closed amount ($)",
     "cerradoHint": "· required to calculate commission",
     "cerradoHint2": "· (used when marking as Closed)",
-    "comisionHint": "Commission is automatically calculated at 10% of the closed amount.",
+    "comisionHint": "Commission is calculated automatically: closed amount ÷ 1.07 (without ITBMS) × seller %.",
     "notas": "Internal notes",
     "notasPlaceholder": "Conversation details, preferences, objections…",
     "precioPaquete": "Package price",

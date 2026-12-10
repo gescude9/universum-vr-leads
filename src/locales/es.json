@@ -84,7 +84,7 @@
     "cerrado": "Monto cerrado ($)",
     "cerradoHint": "· requerido para calcular comisión",
     "cerradoHint2": "· (se usa al marcar como Cerrado)",
-    "comisionHint": "La comisión se calcula automáticamente al 10% del monto cerrado.",
+    "comisionHint": "La comisión se calcula automáticamente: monto cerrado ÷ 1.07 (sin ITBMS) × % del vendedor.",
     "notas": "Notas internas",
     "notasPlaceholder": "Detalles de la conversación, preferencias, objeciones…",
     "precioPaquete": "Precio del paquete",
