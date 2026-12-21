@@ -43,7 +43,11 @@ export function desglosePrecio(paquete, personas) {
   return { base, adicionales, precioBase, precioAdicional, total: precioBase + precioAdicional }
 }
 
+// Horario especial (última hora de inicio). 10 = cerrado todo el día.
+const HORARIO_ESPECIAL = { '2026-12-21': 19, '2026-12-24': 17, '2026-12-25': 10, '2026-12-31': 17, '2027-01-01': 10 }
+
 export function ultimaHoraInicio(dateISO) {
+  if (HORARIO_ESPECIAL[dateISO] !== undefined) return HORARIO_ESPECIAL[dateISO]
   const d = new Date(dateISO + 'T00:00').getDay()
   return d === 5 || d === 6 ? 21 : 20
 }

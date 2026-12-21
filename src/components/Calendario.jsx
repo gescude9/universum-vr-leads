@@ -61,7 +61,7 @@ export default function Calendario({ leads, onNew, onEdit, isViewer }) {
         )}
       </div>
       <div className="cal-legend">
-        <span><b>Horarios:</b> Lun-Jue y Dom 11:00-20:00 · Vie-Sab 11:00-21:00</span>
+        <span><b>Horarios:</b> Lun-Jue y Dom 11:00-21:00 · Vie-Sab 11:00-22:00 · Dic: 21 hasta 20:00 · 24 y 31 hasta 18:00 · 25 dic y 1 ene cerrado</span>
         <span>{t('calendario.fueraHorario')}</span>
       </div>
       <div className="gcal-wrap">
