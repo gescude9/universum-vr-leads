@@ -448,8 +448,10 @@ export default function Analitica({ leads = [], vendedores = [], prereservas = [
           ...upselling.filter(p => p.vendedor === v.id && p.ano === m.year && p.mes === m.month + 1).map(p => ({ ...p, _t: 'UP' })),
         ]
         const totalCU = cuM.reduce((s, p) => s + (Number(p.monto) || 0), 0)
-        const comCU = cuM.reduce((s, p) => s + comisionDe(p.monto, pct), 0)
-        const cuDetalle = cuM.map(p => ({ id: 'cu-' + p.id, tipo: p._t, nombre: p.nombre, experiencia: p.experiencia, personas: p.personas, monto_cerrado: p.monto, comision: comisionDe(p.monto, pct) }))
+        // Cross-selling: 5% fijo sin ITBMS; Upselling: % del vendedor
+        const pctCU = p => (p._t === 'CROSS' ? 5 : pct)
+        const comCU = cuM.reduce((s, p) => s + comisionDe(p.monto, pctCU(p)), 0)
+        const cuDetalle = cuM.map(p => ({ id: 'cu-' + p.id, tipo: p._t, nombre: p.nombre, experiencia: p.experiencia, personas: p.personas, monto_cerrado: p.monto, comision: comisionDe(p.monto, pctCU(p)) }))
         return {
           label: m.label,
           value: totalLeads + totalPre + totalEx + totalCU,

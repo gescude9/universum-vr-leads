@@ -29,6 +29,10 @@ export default function Reportes({ leads, vendedores, extras, prereservas, cross
   // Comisión de extras y pre-reservas: misma fórmula que los eventos (monto ÷ 1.07 × % del vendedor)
   const comItem = x => comisionDe(x.monto, pctDe(vendedores, x.vendedor))
   const sumCom = arr => arr.reduce((s, x) => s + comItem(x), 0)
+  // Cross-selling: comisión fija de 5% (sin ITBMS), sin importar el % del vendedor
+  const PCT_CROSS = 5
+  const comCross = x => comisionDe(x.monto, PCT_CROSS)
+  const sumComCross = arr => arr.reduce((s, x) => s + comCross(x), 0)
 
   function getFechaVenta(lead) { return lead.fecha_venta || lead.fecha || '' }
   function getMes(lead) { return parseInt(getFechaVenta(lead).slice(5, 7)) - 1 }
@@ -72,7 +76,7 @@ export default function Reportes({ leads, vendedores, extras, prereservas, cross
     const totalCross = crossDelMes.reduce((s, p) => s + (Number(p.monto) || 0), 0)
     const upDelMes = upAno.filter(p => p.mes === i + 1)
     const totalUp = upDelMes.reduce((s, p) => s + (Number(p.monto) || 0), 0)
-    const comisionCross = sumCom(crossDelMes)
+    const comisionCross = sumComCross(crossDelMes)
     const comisionUp = sumCom(upDelMes)
 
     if (manual) {
@@ -140,7 +144,7 @@ export default function Reportes({ leads, vendedores, extras, prereservas, cross
         comision: del.reduce((s,l) => s+(Number(l.comision)||0),0),
         comisionExtras: sumCom(delExtras),
         comisionPrereservas: sumCom(delPrereservas),
-        comisionCrossUp: sumCom(delCross) + sumCom(delUp),
+        comisionCrossUp: sumComCross(delCross) + sumCom(delUp),
         eventos: del.sort((a,b) => getFechaVenta(a).localeCompare(getFechaVenta(b))),
         extras: delExtras,
         prereservas: delPrereservas,
@@ -161,7 +165,7 @@ export default function Reportes({ leads, vendedores, extras, prereservas, cross
       totalUpAno,
       cantidadCrossAno: susCross.length,
       cantidadUpAno: susUp.length,
-      comisionCrossUpAno: sumCom(susCross) + sumCom(susUp),
+      comisionCrossUpAno: sumComCross(susCross) + sumCom(susUp),
       totalLeadsAno,
       totalExtrasAno,
       totalPrereservasAno,
@@ -449,7 +453,7 @@ export default function Reportes({ leads, vendedores, extras, prereservas, cross
                               <td data-label="Personas">{p.personas}p</td>
                               <td data-label="Vendedor">{vName(p.vendedor)}</td>
                               <td data-label="Monto" style={{ color: 'var(--blue)', fontWeight: 600 }}>{money(p.monto)}</td>
-                              <td data-label="Comisión" style={{ color: 'var(--good)', fontWeight: 600 }}>{money(comItem(p))}</td>
+                              <td data-label="Comisión" style={{ color: 'var(--good)', fontWeight: 600 }}>{money(comCross(p))}</td>
                               <td data-label="Notas" style={{ color: 'var(--muted)', fontSize: 12 }}>{p.notas || '-'}</td>
                             </tr>
                           ))}
@@ -531,7 +535,7 @@ export default function Reportes({ leads, vendedores, extras, prereservas, cross
                            + susUp.reduce((s,p) => s+(Number(p.monto)||0),0),
                       comisionExtras: sumCom(susExtras),
                       comisionPrereservas: sumCom(susPrereservas),
-                      comisionCrossUp: sumCom(susCross) + sumCom(susUp),
+                      comisionCrossUp: sumComCross(susCross) + sumCom(susUp),
                       comision: suyos.reduce((s,l) => s+(Number(l.comision)||0),0),
                     }
                   }).filter(Boolean).sort((a,b) => b.cantidad - a.cantidad)
@@ -598,7 +602,7 @@ export default function Reportes({ leads, vendedores, extras, prereservas, cross
                                     </td>
                                     <td style={{ textAlign: 'center', color: 'var(--muted)', fontSize: 12 }}>{p.experiencia}</td>
                                     <td style={{ color: 'var(--blue)', fontSize: 12 }}>{money(p.monto)}</td>
-                                    <td style={{ color: 'var(--good)', fontSize: 12 }}>{money(comItem(p))}</td>
+                                    <td style={{ color: 'var(--good)', fontSize: 12 }}>{money(comCross(p))}</td>
                                   </tr>
                                 ))}
                                 {v.up.map(p => (
