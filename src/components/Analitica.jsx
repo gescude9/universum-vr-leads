@@ -284,7 +284,7 @@ function VendedorPerf({ vendedores, money }) {
   )
 }
 
-export default function Analitica({ leads = [], vendedores = [], prereservas = [], extras = [] }) {
+export default function Analitica({ leads = [], vendedores = [], prereservas = [], extras = [], crossSelling = [], upselling = [] }) {
   const [ventasManuales, setVentasManuales] = useState([])
   useEffect(() => {
     supabase.from('ventas_manuales').select('*').then(({ data }) => { if (data) setVentasManuales(data) })
@@ -386,7 +386,9 @@ export default function Analitica({ leads = [], vendedores = [], prereservas = [
       const totalPre = preDelMes.reduce((s, p) => s + (Number(p.monto) || 0), 0)
       // Para mes actual manual, Reportes suma totalManual + leads sistema + extras + pre
       // Para mes histórico manual, Reportes usa solo totalManual + extras + pre
-      const value = totalManual + totalLeads + totalExtras + totalPre
+      const totalCross = crossSelling.filter(e => e.ano === yr && e.mes === mesNum).reduce((s, e) => s + (Number(e.monto) || 0), 0)
+      const totalUp = upselling.filter(e => e.ano === yr && e.mes === mesNum).reduce((s, e) => s + (Number(e.monto) || 0), 0)
+      const value = totalManual + totalLeads + totalExtras + totalPre + totalCross + totalUp
 
       months.push({
         year: yr, month: mo,
@@ -396,7 +398,7 @@ export default function Analitica({ leads = [], vendedores = [], prereservas = [
       })
     }
     return months
-  }, [cerrados, extras, prereservas, ventasManuales])
+  }, [cerrados, extras, prereservas, crossSelling, upselling, ventasManuales])
 
   const recurrentes = useMemo(() => {
     const m = {}
@@ -441,15 +443,22 @@ export default function Analitica({ leads = [], vendedores = [], prereservas = [
         const comPre = preM.reduce((s, p) => s + comisionDe(p.monto, pct), 0)
         const extrasDetalle = exM.map(e => ({ id: 'ex-' + e.id, tipo: 'EXTRA', nombre: e.nombre, monto_cerrado: e.monto, comision: comisionDe(e.monto, pct) }))
         const preDetalle = preM.map(p => ({ id: 'pr-' + p.id, tipo: 'PRE', nombre: p.nombre, experiencia: p.experiencia, personas: p.personas, monto_cerrado: p.monto, comision: comisionDe(p.monto, pct) }))
+        const cuM = [
+          ...crossSelling.filter(p => p.vendedor === v.id && p.ano === m.year && p.mes === m.month + 1).map(p => ({ ...p, _t: 'CROSS' })),
+          ...upselling.filter(p => p.vendedor === v.id && p.ano === m.year && p.mes === m.month + 1).map(p => ({ ...p, _t: 'UP' })),
+        ]
+        const totalCU = cuM.reduce((s, p) => s + (Number(p.monto) || 0), 0)
+        const comCU = cuM.reduce((s, p) => s + comisionDe(p.monto, pct), 0)
+        const cuDetalle = cuM.map(p => ({ id: 'cu-' + p.id, tipo: p._t, nombre: p.nombre, experiencia: p.experiencia, personas: p.personas, monto_cerrado: p.monto, comision: comisionDe(p.monto, pct) }))
         return {
           label: m.label,
-          value: totalLeads + totalPre + totalEx,
+          value: totalLeads + totalPre + totalEx + totalCU,
           eventos: leadsM.length,
           nExtras: exM.length,
           nPre: preM.length,
-          comision: comEventos + comExtras + comPre,
-          comEventos, comExtras, comPre,
-          leadsDetalle: [...leadsM.sort((a,b) => (a.fecha||'').localeCompare(b.fecha||'')), ...extrasDetalle, ...preDetalle],
+          comision: comEventos + comExtras + comPre + comCU,
+          comEventos, comExtras, comPre, comCU,
+          leadsDetalle: [...leadsM.sort((a,b) => (a.fecha||'').localeCompare(b.fecha||'')), ...extrasDetalle, ...preDetalle, ...cuDetalle],
         }
       })
       const totalAno = porMes.reduce((s, m) => s + m.value, 0)
@@ -458,7 +467,7 @@ export default function Analitica({ leads = [], vendedores = [], prereservas = [
       return { ...v, color, porMes, totalAno, totalEventos, totalComision }
     }).filter(v => v.totalAno > 0 || v.totalEventos > 0)
       .sort((a, b) => b.totalAno - a.totalAno)
-  }, [cerrados, vendedores, prereservas, extras])
+  }, [cerrados, vendedores, prereservas, extras, crossSelling, upselling])
 
   const [filtroActivo, setFiltroActivo] = useState(null) // { titulo, leads }
   const desglosRef = useRef(null)

@@ -8,6 +8,8 @@ import {
 import { getLeadsSheet, updateLeadSheet, deleteLeadSheet } from './lib/dataSheet'
 import { getExtras, createExtra, updateExtra, deleteExtra } from './lib/dataExtras'
 import { getPrereservas, createPrereserva, updatePrereserva, deletePrereserva } from './lib/dataPrereservas'
+import { getCrossSelling, createCrossSelling, updateCrossSelling, deleteCrossSelling } from './lib/dataCrossSelling'
+import { getUpselling, createUpselling, updateUpselling, deleteUpselling } from './lib/dataUpselling'
 import LeadsSheet from './components/LeadsSheet'
 import { COMISION } from './constants'
 import { ultimaHoraInicio, hayConflicto, comisionDe, pctDe } from './lib/helpers'
@@ -28,6 +30,8 @@ import Calendario from './components/Calendario'
 import Reportes from './components/Reportes'
 import Extras, { ExtraModal } from './components/Extras'
 import Prereservas, { PrereservaModal } from './components/Prereservas'
+import CrossSelling, { CrossSellingModal } from './components/CrossSelling'
+import Upselling, { UpsellingModal } from './components/Upselling'
 import Analitica from './components/Analitica'
 import Toast from './components/Toast'
 
@@ -52,6 +56,8 @@ export default function App() {
     ...l,
     comision: l.estado === 'Cerrado' ? comisionDe(l.monto_cerrado, pctDe(vendedores, l.vendedor)) : 0,
   })), [leads, vendedores])
+  const [crossSelling, setCrossSelling] = useState([])
+  const [upselling, setUpselling] = useState([])
   const [dataReady, setDataReady] = useState(false)
 
   const [view, setView] = useState('dashboard')
@@ -60,6 +66,8 @@ export default function App() {
   const [sheetsModal, setSheetsModal] = useState(false)
   const [extraModal, setExtraModal] = useState(null)
   const [prModal, setPrModal] = useState(null)
+  const [crossModal, setCrossModal] = useState(null)
+  const [upModal, setUpModal] = useState(null)
   const [syncing, setSyncing] = useState(false)
   const [filtroEstadoLeads, setFiltroEstadoLeads] = useState("")
   const [vendModal, setVendModal] = useState(null)
@@ -94,12 +102,14 @@ export default function App() {
     let activo = true
     ;(async () => {
       try {
-        const [v, l, ex, pr] = await Promise.all([getVendedores(), getLeads(), getExtras(), getPrereservas()])
+        const [v, l, ex, pr, cs, up] = await Promise.all([getVendedores(), getLeads(), getExtras(), getPrereservas(), getCrossSelling(), getUpselling()])
         if (!activo) return
         setVendedores(v)
         setLeads(l)
         setExtras(ex)
         setPrereservas(pr)
+        setCrossSelling(cs)
+        setUpselling(up)
       } catch (e) {
         notify(t('common.errorDatos', { msg: e.message }), 'bad')
       } finally {
@@ -125,6 +135,10 @@ export default function App() {
         () => { getExtras().then(ex => setExtras(ex)) })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'prereservas' },
         () => { getPrereservas().then(pr => setPrereservas(pr)) })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'cross_selling' },
+        () => { getCrossSelling().then(cs => setCrossSelling(cs)) })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'upselling' },
+        () => { getUpselling().then(up => setUpselling(up)) })
       .subscribe()
 
     return () => {
@@ -138,6 +152,8 @@ export default function App() {
   const reloadVend = async () => setVendedores(await getVendedores())
   const reloadExtras = async () => setExtras(await getExtras())
   const reloadPrereservas = async () => setPrereservas(await getPrereservas())
+  const reloadCrossSelling = async () => setCrossSelling(await getCrossSelling())
+  const reloadUpselling = async () => setUpselling(await getUpselling())
 
   // ---------- Importar desde Google Calendar ----------
   async function onImportarLead(payload) {
@@ -349,6 +365,63 @@ export default function App() {
     }
   }
 
+
+  // ---------- Handlers de cross-selling ----------
+  async function onSaveCrossSelling(payload, id) {
+    try {
+      setSaving(true)
+      if (id) await updateCrossSelling(id, payload)
+      else await createCrossSelling(payload)
+      await reloadCrossSelling()
+      notify(id ? 'Cross-selling actualizado' : 'Cross-selling creado', 'ok')
+      return true
+    } catch (e) {
+      notify('Error: ' + e.message, 'bad')
+      return false
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function onDeleteCrossSelling(item) {
+    if (!confirm(`¿Eliminar el cross-selling de "${item.nombre}"?`)) return
+    try {
+      await deleteCrossSelling(item.id)
+      await reloadCrossSelling()
+      notify('Cross-selling eliminado', 'ok')
+    } catch (e) {
+      notify('Error: ' + e.message, 'bad')
+    }
+  }
+
+  // ---------- Handlers de upselling ----------
+  async function onSaveUpselling(payload, id) {
+    try {
+      setSaving(true)
+      if (id) await updateUpselling(id, payload)
+      else await createUpselling(payload)
+      await reloadUpselling()
+      notify(id ? 'Upselling actualizado' : 'Upselling creado', 'ok')
+      return true
+    } catch (e) {
+      notify('Error: ' + e.message, 'bad')
+      return false
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function onDeleteUpselling(item) {
+    if (!confirm(`¿Eliminar el upselling de "${item.nombre}"?`)) return
+    try {
+      await deleteUpselling(item.id)
+      await reloadUpselling()
+      notify('Upselling eliminado', 'ok')
+    } catch (e) {
+      notify('Error: ' + e.message, 'bad')
+    }
+  }
+
   async function logout() {
     await supabase.auth.signOut()
     setDataReady(false)
@@ -356,6 +429,8 @@ export default function App() {
     setVendedores([])
     setExtras([])
     setPrereservas([])
+    setCrossSelling([])
+    setUpselling([])
   }
 
   // ---------- Render ----------
@@ -394,7 +469,7 @@ export default function App() {
         />
         <main className="main">
           {view === 'dashboard' && (
-            <Dashboard leads={leadsC} vendedores={vendedores} extras={extras} prereservas={prereservas} onNewLead={() => openNewLead()} isViewer={isViewer} setView={setView} setFiltroEstado={setFiltroEstadoLeads} />
+            <Dashboard leads={leadsC} vendedores={vendedores} extras={extras} prereservas={prereservas} crossSelling={crossSelling} upselling={upselling} onNewLead={() => openNewLead()} isViewer={isViewer} setView={setView} setFiltroEstado={setFiltroEstadoLeads} />
           )}
           {view === 'leads' && (
             <Leads
@@ -426,7 +501,7 @@ export default function App() {
             />
           )}
           {view === 'reportes' && (
-            <Reportes leads={leadsC} vendedores={vendedores} extras={extras} prereservas={prereservas} />
+            <Reportes leads={leadsC} vendedores={vendedores} extras={extras} prereservas={prereservas} crossSelling={crossSelling} upselling={upselling} />
           )}
           {view === 'calendario' && (
             <Calendario leads={leads} onNew={openNewLead} onEdit={openEditLead} isViewer={isViewer} />
@@ -451,8 +526,28 @@ export default function App() {
               isViewer={isViewer}
             />
           )}
+          {view === 'crossselling' && (
+            <CrossSelling
+              crossSelling={crossSelling}
+              vendedores={vendedores}
+              onNew={() => setCrossModal({ item: null })}
+              onEdit={(p) => setCrossModal({ item: p })}
+              onDelete={onDeleteCrossSelling}
+              isViewer={isViewer}
+            />
+          )}
+          {view === 'upselling' && (
+            <Upselling
+              upselling={upselling}
+              vendedores={vendedores}
+              onNew={() => setUpModal({ item: null })}
+              onEdit={(p) => setUpModal({ item: p })}
+              onDelete={onDeleteUpselling}
+              isViewer={isViewer}
+            />
+          )}
           {view === 'analitica' && puedeVerAnalitica && (
-            <Analitica leads={leadsC} vendedores={vendedores} prereservas={prereservas} extras={extras} />
+            <Analitica leads={leadsC} vendedores={vendedores} prereservas={prereservas} extras={extras} crossSelling={crossSelling} upselling={upselling} />
           )}
         </main>
       </div>
@@ -497,6 +592,29 @@ export default function App() {
           onSave={onSavePr}
           onDelete={(p) => { setPrModal(null); onDeletePr(p) }}
           onClose={() => setPrModal(null)}
+          saving={saving}
+        />
+      )}
+
+      {crossModal && (
+        <CrossSellingModal
+          key={crossModal.item?.id || 'nuevo-cross'}
+          pr={crossModal.item}
+          vendedores={vendedores}
+          onSave={onSaveCrossSelling}
+          onDelete={(p) => { setCrossModal(null); onDeleteCrossSelling(p) }}
+          onClose={() => setCrossModal(null)}
+          saving={saving}
+        />
+      )}
+      {upModal && (
+        <UpsellingModal
+          key={upModal.item?.id || 'nuevo-up'}
+          pr={upModal.item}
+          vendedores={vendedores}
+          onSave={onSaveUpselling}
+          onDelete={(p) => { setUpModal(null); onDeleteUpselling(p) }}
+          onClose={() => setUpModal(null)}
           saving={saving}
         />
       )}
