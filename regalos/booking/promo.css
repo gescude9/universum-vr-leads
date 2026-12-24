@@ -1,0 +1,13 @@
+.promo { margin: 14px 0 6px; }
+.promo__field { margin: 0; display: block; }
+.promo__field > span:first-child { display: block; margin-bottom: 6px; }
+.promo__row { display: flex; gap: 8px; align-items: stretch; }
+.promo__row input { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border-radius: 12px; font: inherit; text-transform: uppercase; letter-spacing: .04em; }
+.promo__btn {
+  flex: 0 0 auto; padding: 0 18px; min-height: 44px; border-radius: 12px; cursor: pointer;
+  font: inherit; font-weight: 700; color: inherit; background: transparent;
+  border: 1.5px solid currentColor; opacity: .9;
+}
+.promo__btn:hover { opacity: 1; }
+.promo__ok { margin: 8px 0 0; font-weight: 600; font-size: .95rem; color: #4ade80; }
+.uni-promo-err { color: #f87171; font-style: normal; font-size: .9rem; margin-top: 6px; }
