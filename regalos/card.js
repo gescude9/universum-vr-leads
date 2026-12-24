@@ -28,7 +28,7 @@
     return parts.join(' + ') || '—';
   }
   function whatText(g) {
-    if (g.category === 'juegos') return 'Juegos VR · Universum Gaming';
+    if (g.category === 'juegos') return 'Universum Gaming · Videojuegos';
     return g.experience ? 'Experiencia VR · ' + (EXP_NAMES[g.experience] || g.experience) : 'Experiencia VR a elección';
   }
 

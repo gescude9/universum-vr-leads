@@ -57,7 +57,7 @@
   }
   function renderTix() {
     var box = $('tix'); box.innerHTML = '';
-    var list = st.category === 'juegos' ? [{ k: 'general', t: 'Jugadores', d: 'Juegos en pareja, 2 juegos de 20 min', p: 1 }] : TYPES;
+    var list = st.category === 'juegos' ? [{ k: 'general', t: 'Jugadores', d: 'Universum Gaming · Videojuegos', p: 1 }] : TYPES;
     list.forEach(function (ty) {
       var price = st.category === 'juegos' ? PRICES.juegos : PRICES[st.day_type][ty.k];
       var row = document.createElement('div'); row.className = 'tix-row';

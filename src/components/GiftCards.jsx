@@ -26,7 +26,7 @@ function boletos(g) {
   return p.join(' + ')
 }
 function queEs(g) {
-  if (g.category === 'juegos') return 'Juegos VR'
+  if (g.category === 'juegos') return 'Universum Gaming · Videojuegos'
   return (g.experience ? EXP[g.experience] : 'Experiencia a elección') + (g.day_type === 'weekday' ? ' · lun–jue' : ' · cualquier día')
 }
 
