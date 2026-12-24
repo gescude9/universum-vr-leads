@@ -16,6 +16,7 @@ export default function Sidebar({ view, setView, email, onLogout, gcal, onImport
     { id: 'prereservas', label: 'Pre-reservas',        ic: '📋' },
     { id: 'crossselling', label: 'Cross-selling',      ic: '🔀' },
     { id: 'upselling',   label: 'Upselling',           ic: '⬆️' },
+    { id: 'giftcards',   label: 'Gift Cards',          ic: '🎁' },
     { id: 'analitica',   label: 'Analítica',           ic: '📈' },
   ].filter(it => it.id !== 'analitica' || puedeVerAnalitica)
 

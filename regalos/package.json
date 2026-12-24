@@ -1,0 +1,1 @@
+{ "name": "universum-regalos", "private": true, "scripts": { "build": "node build.js" } }

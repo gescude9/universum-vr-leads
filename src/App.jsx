@@ -32,6 +32,7 @@ import Extras, { ExtraModal } from './components/Extras'
 import Prereservas, { PrereservaModal } from './components/Prereservas'
 import CrossSelling, { CrossSellingModal } from './components/CrossSelling'
 import Upselling, { UpsellingModal } from './components/Upselling'
+import GiftCards from './components/GiftCards'
 import Analitica from './components/Analitica'
 import Toast from './components/Toast'
 
@@ -545,6 +546,9 @@ export default function App() {
               onDelete={onDeleteUpselling}
               isViewer={isViewer}
             />
+          )}
+          {view === 'giftcards' && (
+            <GiftCards isViewer={isViewer} />
           )}
           {view === 'analitica' && puedeVerAnalitica && (
             <Analitica leads={leadsC} vendedores={vendedores} prereservas={prereservas} extras={extras} crossSelling={crossSelling} upselling={upselling} />
