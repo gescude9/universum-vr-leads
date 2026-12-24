@@ -15,21 +15,37 @@
   };
 
   var EXP_NAMES = { titanic: 'Titanic', colosseum: 'Gladiador', bluemoon: 'Viaje a la Luna', everest: 'Everest', murchison: 'Aventura Africana', paraiso: 'Paraíso Salvaje' };
+  var EXP_NAMES_EN = { titanic: 'Titanic', colosseum: 'Gladiator', bluemoon: 'Trip to the Moon', everest: 'Everest', murchison: 'African Adventure', paraiso: 'Wild Paradise' };
+  var TITLES_EN = { navidad: 'Merry Christmas!', cumple: 'Happy Birthday!', mama: 'For the best mom', papa: 'For the best dad', amigas: 'Besties', aniversario: 'Happy anniversary', otro: 'A gift for you' };
+  var TX = {
+    es: { to: 'Para ', from: 'con cariño, ', code: 'TU CÓDIGO', weekday: 'Válida de lunes a jueves', any: 'Válida cualquier día',
+      foot: 'Reserva tu día y hora en universum-regalos.vercel.app', exp: '  ·  Vence ', games: 'Universum Gaming · Videojuegos',
+      expOne: 'Experiencia VR · ', expAny: 'Experiencia VR a elección',
+      n: { general: ['adulto', 'adultos'], kids: ['niño', 'niños'], seniors: ['jubilado', 'jubilados'], family: ['paquete familiar', 'paquetes familiares'], player: ['jugador', 'jugadores'] } },
+    en: { to: 'For ', from: 'with love, ', code: 'YOUR CODE', weekday: 'Valid Monday to Thursday', any: 'Valid any day',
+      foot: 'Book your day and time at universum-regalos.vercel.app', exp: '  ·  Expires ', games: 'Universum Gaming · Video games',
+      expOne: 'VR Experience · ', expAny: 'VR experience of your choice',
+      n: { general: ['adult', 'adults'], kids: ['kid', 'kids'], seniors: ['senior', 'seniors'], family: ['family pack', 'family packs'], player: ['player', 'players'] } }
+  };
+  function L(lang) { return lang === 'en' ? TX.en : TX.es; }
+  function curLang() { return (window.UniI18n && window.UniI18n.lang) || 'es'; }
 
-  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
-  function ticketsText(category, t) {
-    t = t || {};
-    if (category === 'juegos') return plural(t.general || 0, 'jugador', 'jugadores');
+  function plural(n, w) { return n + ' ' + (n === 1 ? w[0] : w[1]); }
+  function ticketsText(category, t, lang) {
+    t = t || {}; var n = L(lang || curLang()).n;
+    if (category === 'juegos') return plural(t.general || 0, n.player);
     var parts = [];
-    if (t.general) parts.push(plural(t.general, 'adulto', 'adultos'));
-    if (t.kids) parts.push(plural(t.kids, 'niño', 'niños'));
-    if (t.seniors) parts.push(plural(t.seniors, 'jubilado', 'jubilados'));
-    if (t.family) parts.push(plural(t.family, 'paquete familiar', 'paquetes familiares'));
+    if (t.general) parts.push(plural(t.general, n.general));
+    if (t.kids) parts.push(plural(t.kids, n.kids));
+    if (t.seniors) parts.push(plural(t.seniors, n.seniors));
+    if (t.family) parts.push(plural(t.family, n.family));
     return parts.join(' + ') || '—';
   }
-  function whatText(g) {
-    if (g.category === 'juegos') return 'Universum Gaming · Videojuegos';
-    return g.experience ? 'Experiencia VR · ' + (EXP_NAMES[g.experience] || g.experience) : 'Experiencia VR a elección';
+  function expName(k, lang) { return ((lang || curLang()) === 'en' ? EXP_NAMES_EN : EXP_NAMES)[k] || k; }
+  function whatText(g, lang) {
+    var x = L(lang || curLang());
+    if (g.category === 'juegos') return x.games;
+    return g.experience ? x.expOne + expName(g.experience, lang) : x.expAny;
   }
 
   function wrap(ctx, text, maxW) {
@@ -101,6 +117,7 @@
   // g: { category, experience, day_type, tickets, occasion, from_name, to_name, message, code, expires_at }
   function draw(canvas, g, opts) {
     opts = opts || {};
+    var lang = opts.lang || g.lang || curLang(), X = L(lang);
     canvas.width = W; canvas.height = H;
     var ctx = canvas.getContext('2d');
     var th = THEMES[g.occasion] || THEMES.otro;
@@ -176,7 +193,7 @@
 
     // title in gold foil with glow
     ctx.font = '700 86px Cinzel';
-    var tl = wrap(ctx, th.title, W - 260), y = 420 - (tl.length - 1) * 46;
+    var tl = wrap(ctx, lang === 'en' ? TITLES_EN[g.occasion] || TITLES_EN.otro : th.title, W - 260), y = 420 - (tl.length - 1) * 46;
     ctx.save(); ctx.shadowColor = hexA(th.accent, 0.6); ctx.shadowBlur = 16;
     ctx.fillStyle = foil(ctx, W / 2 - 360, y - 80, W / 2 + 360, y + 40, th.accent);
     tl.forEach(function (l) { ctx.fillText(l, W / 2, y); y += 96; });
@@ -185,8 +202,8 @@
     // para / de
     y = Math.max(y + 6, 600);
     ctx.font = '600 40px Manrope'; ctx.fillStyle = '#ffffff';
-    if (g.to_name) { ctx.fillText('Para ' + g.to_name, W / 2, y); y += 54; }
-    if (g.from_name) { ctx.font = '500 32px Manrope'; ctx.fillStyle = 'rgba(255,255,255,0.82)'; ctx.fillText('con cariño, ' + g.from_name, W / 2, y); y += 50; }
+    if (g.to_name) { ctx.fillText(X.to + g.to_name, W / 2, y); y += 54; }
+    if (g.from_name) { ctx.font = '500 32px Manrope'; ctx.fillStyle = 'rgba(255,255,255,0.82)'; ctx.fillText(X.from + g.from_name, W / 2, y); y += 50; }
 
     // message
     if (g.message) {
@@ -201,10 +218,10 @@
     ctx.fillStyle = 'rgba(255,255,255,0.08)'; rr(ctx, 120, pY, W - 240, pH, 30); ctx.fill();
     ctx.strokeStyle = hexA(th.accent, 0.55); ctx.lineWidth = 2; ctx.stroke();
     ctx.restore();
-    ctx.fillStyle = th.accent; ctx.font = '800 27px Manrope'; ctx.fillText(whatText(g).toUpperCase(), W / 2, pY + 58);
-    ctx.fillStyle = '#ffffff'; ctx.font = '800 46px Manrope'; ctx.fillText(ticketsText(g.category, g.tickets), W / 2, pY + 118);
+    ctx.fillStyle = th.accent; ctx.font = '800 27px Manrope'; ctx.fillText(whatText(g, lang).toUpperCase(), W / 2, pY + 58);
+    ctx.fillStyle = '#ffffff'; ctx.font = '800 46px Manrope'; ctx.fillText(ticketsText(g.category, g.tickets, lang), W / 2, pY + 118);
     ctx.fillStyle = 'rgba(255,255,255,0.82)'; ctx.font = '500 27px Manrope';
-    ctx.fillText(g.day_type === 'weekday' ? 'Válida de lunes a jueves' : 'Válida cualquier día', W / 2, pY + 162);
+    ctx.fillText(g.day_type === 'weekday' ? X.weekday : X.any, W / 2, pY + 162);
 
     // code pill
     var cY = pY + pH + 36, cW = 560, cH = 96;
@@ -212,13 +229,13 @@
     ctx.fillStyle = 'rgba(0,0,0,0.35)'; rr(ctx, (W - cW) / 2, cY, cW, cH, 48); ctx.fill();
     ctx.strokeStyle = foil(ctx, (W - cW) / 2, 0, (W + cW) / 2, 0, th.accent); ctx.lineWidth = 3; ctx.stroke();
     ctx.restore();
-    ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.font = '700 20px Manrope'; ctx.fillText('TU CÓDIGO', W / 2, cY - 10);
+    ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.font = '700 20px Manrope'; ctx.fillText(X.code, W / 2, cY - 10);
     ctx.fillStyle = '#ffffff'; ctx.font = '800 54px Manrope'; ctx.fillText(g.code || opts.placeholderCode || 'GC-XXXX-XXXX', W / 2, cY + 67);
 
     // footer
     ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.font = '500 23px Manrope';
-    var foot = 'Reserva tu día y hora en universum-regalos.vercel.app';
-    if (g.expires_at) { var d = String(g.expires_at).split('-'); foot += '  ·  Vence ' + d[2] + '/' + d[1] + '/' + d[0]; }
+    var foot = X.foot;
+    if (g.expires_at) { var d = String(g.expires_at).split('-'); foot += X.exp + d[2] + '/' + d[1] + '/' + d[0]; }
     ctx.fillText(foot, W / 2, H - 82);
 
     // diagonal shimmer
@@ -234,7 +251,7 @@
   }
 
   window.UniGiftCard = {
-    THEMES: THEMES, EXP_NAMES: EXP_NAMES, ticketsText: ticketsText, whatText: whatText,
+    THEMES: THEMES, EXP_NAMES: EXP_NAMES, expName: expName, ticketsText: ticketsText, whatText: whatText,
     ready: function () { return Promise.all([loadLogo(), loadFonts()]); },
     draw: draw
   };

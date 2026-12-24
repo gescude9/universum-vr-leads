@@ -11,24 +11,25 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Manrope:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&display=swap" />
-  <link rel="stylesheet" href="/styles.css?v=1" />
+  <link rel="stylesheet" href="/styles.css?v=2" />
 </head>
 <body>
   <div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
   <header class="top">
     <a href="/" class="brand"><img src="/img/universum.png" alt="Universum" width="150" height="48" /></a>
     <nav class="tabs" role="tablist">
-      <a href="#regalar" class="tab" data-tab="regalar">🎁 Regalar</a>
-      <a href="#canjear" class="tab" data-tab="canjear">🎟️ Tengo una Gift Card</a>
+      <a href="#regalar" class="tab" data-tab="regalar" data-i18n>🎁 Regalar</a>
+      <a href="#canjear" class="tab" data-tab="canjear" data-i18n>🎟️ Tengo una Gift Card</a>
+      <button type="button" class="tab lang-btn" id="lang-btn" aria-label="View in English">EN</button>
     </nav>
   </header>
 
   <main>
     <!-- HOME -->
     <section id="home" class="view hero">
-      <p class="eyebrow">Gift Cards Universum</p>
-      <h1>Regala una experiencia que no se olvida</h1>
-      <p class="lede">Tú eliges qué regalar y para cuántas personas. Quien lo recibe elige la experiencia, el día y la hora. Sin adivinar gustos ni agendas.</p>
+      <p class="eyebrow" data-i18n>Gift Cards Universum</p>
+      <h1 data-i18n>Regala una experiencia que no se olvida</h1>
+      <p class="lede" data-i18n>Tú eliges qué regalar y para cuántas personas. Quien lo recibe elige la experiencia, el día y la hora. Sin adivinar gustos ni agendas.</p>
       <div class="fan" aria-hidden="true">
         <canvas class="fan__card fan__l" width="1080" height="1350" data-sample="amigas"></canvas>
         <canvas class="fan__card fan__r" width="1080" height="1350" data-sample="cumple"></canvas>
@@ -37,19 +38,19 @@
       <div class="choices">
         <a href="#regalar" class="choice">
           <span class="choice__icon">🎁</span>
-          <b>Quiero regalar una Gift Card</b>
-          <span>Experiencias VR o Juegos VR, para 1 a 10 personas, con dedicatoria</span>
+          <b data-i18n>Quiero regalar una Gift Card</b>
+          <span data-i18n>Experiencias VR o Juegos VR, para 1 a 10 personas, con dedicatoria</span>
         </a>
         <a href="#canjear" class="choice">
           <span class="choice__icon">🎟️</span>
-          <b>Tengo una Gift Card</b>
-          <span>Pon tu código y reserva tu día y hora</span>
+          <b data-i18n>Tengo una Gift Card</b>
+          <span data-i18n>Pon tu código y reserva tu día y hora</span>
         </a>
       </div>
       <ol class="how">
-        <li><b>1</b><span>Eliges la categoría, los boletos y la dedicatoria</span></li>
-        <li><b>2</b><span>Pagas por WhatsApp y recibes la tarjeta digital</span></li>
-        <li><b>3</b><span>Quien la recibe reserva cuando quiera, según disponibilidad</span></li>
+        <li><b>1</b><span data-i18n>Eliges la categoría, los boletos y la dedicatoria</span></li>
+        <li><b>2</b><span data-i18n>Pagas por WhatsApp y recibes la tarjeta digital</span></li>
+        <li><b>3</b><span data-i18n>Quien la recibe reserva cuando quiera, según disponibilidad</span></li>
       </ol>
     </section>
 
@@ -57,94 +58,94 @@
     <section id="regalar" class="view" hidden>
       <div class="buy">
         <form id="buy-form" class="buy__form" novalidate>
-          <h2>Arma tu Gift Card</h2>
+          <h2 data-i18n>Arma tu Gift Card</h2>
 
           <fieldset>
-            <legend>1 · ¿Qué quieres regalar?</legend>
+            <legend data-i18n>1 · ¿Qué quieres regalar?</legend>
             <div class="opts" id="cat-opts">
-              <button type="button" class="opt" data-cat="experiencias"><b>Experiencias VR</b><span>Titanic, Gladiador, Viaje a la Luna, Everest y más</span></button>
-              <button type="button" class="opt" data-cat="juegos"><b>Juegos VR</b><span>Universum Gaming · Videojuegos</span></button>
+              <button type="button" class="opt" data-cat="experiencias"><b data-i18n>Experiencias VR</b><span data-i18n>Titanic, Gladiador, Viaje a la Luna, Everest y más</span></button>
+              <button type="button" class="opt" data-cat="juegos"><b data-i18n>Juegos VR</b><span data-i18n>Universum Gaming · Videojuegos</span></button>
             </div>
           </fieldset>
 
           <fieldset id="exp-block">
-            <legend>2 · Experiencia y días</legend>
-            <label class="field"><span>Experiencia</span>
+            <legend data-i18n>2 · Experiencia y días</legend>
+            <label class="field"><span data-i18n>Experiencia</span>
               <select id="exp-select">
-                <option value="">Que la elija quien la recibe</option>
+                <option value="" data-i18n>Que la elija quien la recibe</option>
                 <option value="titanic">Titanic</option>
-                <option value="colosseum">Gladiador</option>
-                <option value="bluemoon">Viaje a la Luna</option>
+                <option value="colosseum" data-i18n>Gladiador</option>
+                <option value="bluemoon" data-i18n>Viaje a la Luna</option>
                 <option value="everest">Everest</option>
-                <option value="murchison">Aventura Africana</option>
-                <option value="paraiso">Paraíso Salvaje</option>
+                <option value="murchison" data-i18n>Aventura Africana</option>
+                <option value="paraiso" data-i18n>Paraíso Salvaje</option>
               </select>
             </label>
             <div class="opts opts--sm" id="day-opts">
-              <button type="button" class="opt" data-day="any"><b>Cualquier día</b><span>Precio de fin de semana</span></button>
-              <button type="button" class="opt" data-day="weekday"><b>Lunes a jueves</b><span>Precio entre semana</span></button>
+              <button type="button" class="opt" data-day="any"><b data-i18n>Cualquier día</b><span data-i18n>Precio de fin de semana</span></button>
+              <button type="button" class="opt" data-day="weekday"><b data-i18n>Lunes a jueves</b><span data-i18n>Precio entre semana</span></button>
             </div>
           </fieldset>
 
           <fieldset>
             <legend id="tix-legend">3 · Boletos</legend>
             <div id="tix"></div>
-            <p class="hint" id="tix-hint">Máximo 10 personas por Gift Card.</p>
+            <p class="hint" id="tix-hint" data-i18n>Máximo 10 personas por Gift Card.</p>
           </fieldset>
 
           <fieldset>
-            <legend>4 · Ocasión</legend>
+            <legend data-i18n>4 · Ocasión</legend>
             <div class="chips" id="occ">
-              <button type="button" class="chip" data-occ="navidad">🎄 Navidad</button>
-              <button type="button" class="chip" data-occ="cumple">🎂 Cumpleaños</button>
-              <button type="button" class="chip" data-occ="mama">💐 Para mamá</button>
-              <button type="button" class="chip" data-occ="papa">👔 Para papá</button>
-              <button type="button" class="chip" data-occ="amigas">👯 Entre amigas</button>
-              <button type="button" class="chip" data-occ="aniversario">💞 Aniversario</button>
-              <button type="button" class="chip" data-occ="otro">✨ Solo porque sí</button>
+              <button type="button" class="chip" data-occ="navidad" data-i18n>🎄 Navidad</button>
+              <button type="button" class="chip" data-occ="cumple" data-i18n>🎂 Cumpleaños</button>
+              <button type="button" class="chip" data-occ="mama" data-i18n>💐 Para mamá</button>
+              <button type="button" class="chip" data-occ="papa" data-i18n>👔 Para papá</button>
+              <button type="button" class="chip" data-occ="amigas" data-i18n>👯 Entre amigas</button>
+              <button type="button" class="chip" data-occ="aniversario" data-i18n>💞 Aniversario</button>
+              <button type="button" class="chip" data-occ="otro" data-i18n>✨ Solo porque sí</button>
             </div>
           </fieldset>
 
           <fieldset>
-            <legend>5 · Dedicatoria</legend>
+            <legend data-i18n>5 · Dedicatoria</legend>
             <div class="two">
-              <label class="field"><span>Para</span><input id="to" maxlength="60" placeholder="Nombre de quien la recibe" /></label>
-              <label class="field"><span>De</span><input id="from" maxlength="60" placeholder="Tu nombre" /></label>
+              <label class="field"><span data-i18n>Para</span><input id="to" maxlength="60" placeholder="Nombre de quien la recibe" /></label>
+              <label class="field"><span data-i18n>De</span><input id="from" maxlength="60" placeholder="Tu nombre" /></label>
             </div>
-            <label class="field"><span>Mensaje <em id="msg-count">0/280</em></span><textarea id="msg" maxlength="280" rows="3" placeholder="Escribe unas palabras para la tarjeta"></textarea></label>
+            <label class="field"><span><span data-i18n>Mensaje</span> <em id="msg-count">0/280</em></span><textarea id="msg" maxlength="280" rows="3" placeholder="Escribe unas palabras para la tarjeta"></textarea></label>
           </fieldset>
 
           <fieldset>
-            <legend>6 · Tus datos (para el pago)</legend>
+            <legend data-i18n>6 · Tus datos (para el pago)</legend>
             <div class="two">
-              <label class="field"><span>Nombre y apellido</span><input id="bname" autocomplete="name" maxlength="120" /></label>
+              <label class="field"><span data-i18n>Nombre y apellido</span><input id="bname" autocomplete="name" maxlength="120" /></label>
               <label class="field"><span>WhatsApp</span><input id="bphone" autocomplete="tel" inputmode="tel" value="+507 " /></label>
             </div>
-            <label class="field"><span>Correo (opcional)</span><input id="bemail" type="email" autocomplete="email" maxlength="254" /></label>
+            <label class="field"><span data-i18n>Correo (opcional)</span><input id="bemail" type="email" autocomplete="email" maxlength="254" /></label>
             <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true" />
           </fieldset>
 
           <p class="err" id="buy-err" role="alert" hidden></p>
-          <div class="total"><span>Total a pagar</span><b id="total">$0.00</b></div>
-          <button type="submit" class="btn btn--primary" id="buy-btn">Generar mi Gift Card y pagar por WhatsApp</button>
-          <p class="hint">No ocupa ningún cupo: el cupo se toma cuando quien la recibe reserva. Vigencia de 12 meses desde el pago.</p>
+          <div class="total"><span data-i18n>Total a pagar</span><b id="total">$0.00</b></div>
+          <button type="submit" class="btn btn--primary" id="buy-btn" data-i18n>Generar mi Gift Card y pagar por WhatsApp</button>
+          <p class="hint" data-i18n>No ocupa ningún cupo: el cupo se toma cuando quien la recibe reserva. Vigencia de 12 meses desde el pago.</p>
         </form>
 
         <aside class="buy__preview">
-          <p class="eyebrow">Vista previa</p>
+          <p class="eyebrow" data-i18n>Vista previa</p>
           <canvas id="preview" width="1080" height="1350" aria-label="Vista previa de la Gift Card"></canvas>
         </aside>
       </div>
 
       <div id="buy-done" class="done" hidden>
-        <p class="eyebrow">¡Listo!</p>
-        <h2>Tu Gift Card está reservada</h2>
-        <p class="lede">Código <b id="done-code"></b> · Total <b id="done-total"></b></p>
-        <p>Paga por WhatsApp. Cuando confirmemos el pago, tu tarjeta digital se activa en este enlace y te la enviamos:</p>
+        <p class="eyebrow" data-i18n>¡Listo!</p>
+        <h2 data-i18n>Tu Gift Card está reservada</h2>
+        <p class="lede"><span data-i18n>Código</span> <b id="done-code"></b> · Total <b id="done-total"></b></p>
+        <p data-i18n>Paga por WhatsApp. Cuando confirmemos el pago, tu tarjeta digital se activa en este enlace y te la enviamos:</p>
         <p><a id="done-link" class="link" href="#"></a></p>
         <div class="row">
-          <a id="done-wa" class="btn btn--wa" target="_blank" rel="noopener">Pagar por WhatsApp</a>
-          <a href="#regalar" id="done-again" class="btn btn--ghost">Regalar otra</a>
+          <a id="done-wa" class="btn btn--wa" target="_blank" rel="noopener" data-i18n>Pagar por WhatsApp</a>
+          <a href="#regalar" id="done-again" class="btn btn--ghost" data-i18n>Regalar otra</a>
         </div>
       </div>
     </section>
@@ -152,23 +153,23 @@
     <!-- REDEEM -->
     <section id="canjear" class="view" hidden>
       <div class="redeem">
-        <h2>Tengo una Gift Card</h2>
-        <p class="lede">Escribe el código que viene en tu tarjeta.</p>
+        <h2 data-i18n>Tengo una Gift Card</h2>
+        <p class="lede" data-i18n>Escribe el código que viene en tu tarjeta.</p>
         <form id="redeem-form" class="redeem__form">
           <input id="code" placeholder="GC-XXXX-XXXX" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="20" />
-          <button class="btn btn--primary" type="submit">Validar</button>
+          <button class="btn btn--primary" type="submit" data-i18n>Validar</button>
         </form>
         <p class="err" id="redeem-err" role="alert" hidden></p>
         <div id="redeem-ok" hidden>
           <div class="redeem__grid">
             <canvas id="redeem-card" width="1080" height="1350" aria-label="Tu Gift Card"></canvas>
             <div>
-              <p class="eyebrow">Gift Card válida</p>
+              <p class="eyebrow" data-i18n>Gift Card válida</p>
               <h3 id="r-what"></h3>
               <p class="lede" id="r-tix"></p>
               <p class="hint" id="r-day"></p>
               <div class="steps-box">
-                <p><b>Cómo reservar:</b> elige la experiencia, el día y la hora. En la reserva selecciona exactamente <b id="r-tix2"></b>. El total te sale en $0.</p>
+                <p><b data-i18n>Cómo reservar:</b> <span data-i18n>elige la experiencia, el día y la hora. En la reserva selecciona exactamente</span> <b id="r-tix2"></b><span data-i18n>. El total te sale en $0.</span></p>
               </div>
               <div id="r-exps" class="exps"></div>
             </div>
@@ -179,10 +180,11 @@
   </main>
 
   <footer class="foot">
-    <p>Universum · Realidad virtual en Panamá · <a href="https://wa.me/50766414729" target="_blank" rel="noopener">WhatsApp</a></p>
+    <p><span data-i18n>Universum · Realidad virtual en Panamá ·</span> <a href="https://wa.me/50766414729" target="_blank" rel="noopener">WhatsApp</a></p>
   </footer>
 
-  <script src="/card.js?v=1"></script>
-  <script src="/app.js?v=1"></script>
+  <script src="/i18n.js?v=2"></script>
+  <script src="/card.js?v=2"></script>
+  <script src="/app.js?v=2"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 // Universum Gift Cards site: static files + Universum logo. Also serves /booking/* for the booking pages' builds.
 const fs = require('fs'), path = require('path');
-const FILES = ['index.html', 'tarjeta.html', 'app.js', 'card.js', 'tarjeta.js', 'styles.css', 'booking/build-main.js', 'booking/promo.js', 'booking/promo.css'];
+const FILES = ['index.html', 'tarjeta.html', 'i18n.js', 'app.js', 'card.js', 'tarjeta.js', 'styles.css', 'booking/build-main.js', 'booking/promo.js', 'booking/promo.css'];
 (async () => {
   fs.mkdirSync('dist/img', { recursive: true });
   fs.mkdirSync('dist/booking', { recursive: true });

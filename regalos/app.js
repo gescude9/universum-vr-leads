@@ -24,6 +24,9 @@
   };
   var MAX_PEOPLE = 10;
   var GC = window.UniGiftCard;
+  function T(x) { return window.UniI18n ? window.UniI18n.t(x) : x; }
+  function LANG() { return window.UniI18n ? window.UniI18n.lang : 'es'; }
+  var lastGift = null;
 
   function $(id) { return document.getElementById(id); }
   function money(c) { return '$' + (c / 100).toFixed(2); }
@@ -61,9 +64,9 @@
     list.forEach(function (ty) {
       var price = st.category === 'juegos' ? PRICES.juegos : PRICES[st.day_type][ty.k];
       var row = document.createElement('div'); row.className = 'tix-row';
-      row.innerHTML = '<div><b></b><small></small> <span class="price"></span></div><div class="stepper"><button type="button" aria-label="Quitar">−</button><output></output><button type="button" aria-label="Agregar">+</button></div>';
-      row.querySelector('b').textContent = ty.t;
-      row.querySelector('small').textContent = ty.d;
+      row.innerHTML = '<div><b></b><small></small> <span class="price"></span></div><div class="stepper"><button type="button" aria-label="' + T('Quitar') + '">−</button><output></output><button type="button" aria-label="' + T('Agregar') + '">+</button></div>';
+      row.querySelector('b').textContent = T(ty.t);
+      row.querySelector('small').textContent = T(ty.d);
       row.querySelector('.price').textContent = ' · ' + money(price);
       var minus = row.querySelectorAll('button')[0], plus = row.querySelectorAll('button')[1], out = row.querySelector('output');
       out.textContent = st.tickets[ty.k];
@@ -92,7 +95,7 @@
     document.querySelectorAll('#day-opts .opt').forEach(function (b) { b.classList.toggle('is-on', b.dataset.day === st.day_type); });
     document.querySelectorAll('#occ .chip').forEach(function (b) { b.classList.toggle('is-on', b.dataset.occ === st.occasion); });
     $('exp-block').hidden = st.category === 'juegos';
-    $('tix-legend').textContent = st.category === 'juegos' ? '2 · Jugadores' : '3 · Boletos';
+    $('tix-legend').textContent = T(st.category === 'juegos' ? '2 · Jugadores' : '3 · Boletos');
     renderTix();
     $('total').textContent = money(amount());
     $('msg-count').textContent = $('msg').value.length + '/280';
@@ -122,27 +125,31 @@
   function submitBuy(e) {
     e.preventDefault();
     var err = $('buy-err'); showErr(err, '');
-    if (people() < 1) return showErr(err, ERR.tickets);
-    if ($('bname').value.trim().length < 2) return showErr(err, ERR.buyer_name);
+    if (people() < 1) return showErr(err, T(ERR.tickets));
+    if ($('bname').value.trim().length < 2) return showErr(err, T(ERR.buyer_name));
     var phone = $('bphone').value.replace(/[\s().-]/g, '');
-    if (!/^\+[1-9]\d{6,14}$/.test(phone)) return showErr(err, ERR.buyer_phone);
-    var btn = $('buy-btn'); btn.disabled = true; btn.textContent = 'Generando…';
-    var payload = cardData({ buyer_name: $('bname').value.trim(), buyer_phone: phone, buyer_email: $('bemail').value.trim(), website: $('website').value, lang: 'es' });
+    if (!/^\+[1-9]\d{6,14}$/.test(phone)) return showErr(err, T(ERR.buyer_phone));
+    var btn = $('buy-btn'); btn.disabled = true; btn.textContent = T('Generando…');
+    var payload = cardData({ buyer_name: $('bname').value.trim(), buyer_phone: phone, buyer_email: $('bemail').value.trim(), website: $('website').value, lang: LANG() });
     rpc('create_gift_card', { p: payload }).then(function (d) {
       var link = SITE + '/tarjeta?c=' + encodeURIComponent(d.code);
       $('done-code').textContent = d.code;
       $('done-total').textContent = money(d.amount_cents);
       $('done-link').textContent = link; $('done-link').href = link;
-      var what = GC.whatText(payload) + ' · ' + GC.ticketsText(payload.category, d.tickets) + (payload.category === 'experiencias' ? (payload.day_type === 'weekday' ? ' · lunes a jueves' : ' · cualquier día') : '');
-      var text = 'Hola Universum 👋 Quiero pagar mi Gift Card 🎁\n\nCódigo: ' + d.code + '\n' + what + '\nTotal: ' + money(d.amount_cents) +
-        (payload.to_name ? '\nPara: ' + payload.to_name : '') + '\nA nombre de: ' + payload.buyer_name + '\n\nTarjeta: ' + link;
+      var en = LANG() === 'en';
+      var what = GC.whatText(payload) + ' · ' + GC.ticketsText(payload.category, d.tickets) + (payload.category === 'experiencias' ? (payload.day_type === 'weekday' ? (en ? ' · Monday to Thursday' : ' · lunes a jueves') : (en ? ' · any day' : ' · cualquier día')) : '');
+      var text = en
+        ? 'Hi Universum 👋 I want to pay for my Gift Card 🎁\n\nCode: ' + d.code + '\n' + what + '\nTotal: ' + money(d.amount_cents) +
+          (payload.to_name ? '\nTo: ' + payload.to_name : '') + '\nName: ' + payload.buyer_name + '\n\nCard: ' + link
+        : 'Hola Universum 👋 Quiero pagar mi Gift Card 🎁\n\nCódigo: ' + d.code + '\n' + what + '\nTotal: ' + money(d.amount_cents) +
+          (payload.to_name ? '\nPara: ' + payload.to_name : '') + '\nA nombre de: ' + payload.buyer_name + '\n\nTarjeta: ' + link;
       $('done-wa').href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(text);
       $('buy-form').parentNode.hidden = true; $('buy-done').hidden = false; window.scrollTo(0, 0);
     }).catch(function (ex) {
       var m = String((ex.data && ex.data.message) || ex.message || '');
       var k = m.replace('VALIDATION:', '');
-      showErr(err, ERR[k] || 'No pudimos generar tu Gift Card. Inténtalo de nuevo o escríbenos por WhatsApp.');
-    }).then(function () { btn.disabled = false; btn.textContent = 'Generar mi Gift Card y pagar por WhatsApp'; });
+      showErr(err, T(ERR[k] || 'No pudimos generar tu Gift Card. Inténtalo de nuevo o escríbenos por WhatsApp.'));
+    }).then(function () { btn.disabled = false; btn.textContent = T('Generar mi Gift Card y pagar por WhatsApp'); });
   }
 
   /* ---------- redeem ---------- */
@@ -156,26 +163,27 @@
     var err = $('redeem-err'); showErr(err, ''); $('redeem-ok').hidden = true;
     if (!code) return;
     rpc('gift_card_view', { p_code: code }).then(function (g) {
-      if (!g || !g.ok) return showErr(err, 'No encontramos ese código. Revísalo o escríbenos por WhatsApp.');
-      if (g.status === 'pending') return showErr(err, 'Esta Gift Card todavía no está activa: falta confirmar el pago.');
-      if (g.status === 'redeemed') return showErr(err, 'Esta Gift Card ya se usó para una reserva.');
-      if (g.status === 'expired') return showErr(err, 'Esta Gift Card venció. Escríbenos por WhatsApp.');
+      if (!g || !g.ok) return showErr(err, T('No encontramos ese código. Revísalo o escríbenos por WhatsApp.'));
+      if (g.status === 'pending') return showErr(err, T('Esta Gift Card todavía no está activa: falta confirmar el pago.'));
+      if (g.status === 'redeemed') return showErr(err, T('Esta Gift Card ya se usó para una reserva.'));
+      if (g.status === 'expired') return showErr(err, T('Esta Gift Card venció. Escríbenos por WhatsApp.'));
       showGift(g);
-    }).catch(function () { showErr(err, 'No pudimos validar el código. Inténtalo de nuevo.'); });
+    }).catch(function () { showErr(err, T('No pudimos validar el código. Inténtalo de nuevo.')); });
   }
   function showGift(g) {
+    lastGift = g;
     GC.draw($('redeem-card'), g);
     $('r-what').textContent = GC.whatText(g);
     var tx = GC.ticketsText(g.category, g.tickets);
     $('r-tix').textContent = tx; $('r-tix2').textContent = tx;
-    $('r-day').textContent = (g.day_type === 'weekday' ? 'Válida de lunes a jueves' : 'Válida cualquier día') + (g.expires_at ? ' · vence ' + g.expires_at.split('-').reverse().join('/') : '');
+    $('r-day').textContent = T(g.day_type === 'weekday' ? 'Válida de lunes a jueves' : 'Válida cualquier día') + (g.expires_at ? ' · ' + T('vence') + ' ' + g.expires_at.split('-').reverse().join('/') : '');
     var box = $('r-exps'); box.innerHTML = '';
     var keys = g.category === 'juegos' ? ['gaming'] : (g.experience ? [g.experience] : ['titanic', 'colosseum', 'bluemoon', 'everest', 'murchison', 'paraiso']);
     keys.forEach(function (k) {
       var a = document.createElement('a');
-      a.href = BOOK[k] + '/?gift=' + encodeURIComponent(g.code);
+      a.href = BOOK[k] + '/?gift=' + encodeURIComponent(g.code) + (LANG() === 'en' ? '&lang=en' : '');
       a.innerHTML = '<span></span><span>→</span>';
-      a.firstChild.textContent = k === 'gaming' ? 'Reservar Juegos VR' : 'Reservar ' + GC.EXP_NAMES[k];
+      a.firstChild.textContent = k === 'gaming' ? T('Reservar Juegos VR') : T('Reservar') + ' ' + GC.expName(k);
       box.appendChild(a);
     });
     $('redeem-ok').hidden = false;
@@ -189,6 +197,12 @@
   GC.ready().then(function () {
     document.querySelectorAll('.fan__card').forEach(function (c) { GC.draw(c, SAMPLES[c.dataset.sample]); });
     initBuy(); drawPreview();
+    document.addEventListener('unilang', function () {
+      document.querySelectorAll('.fan__card').forEach(function (c) { GC.draw(c, SAMPLES[c.dataset.sample]); });
+      update();
+      if (lastGift && !$('redeem-ok').hidden) showGift(lastGift);
+      if (!$('buy-err').hidden) showErr($('buy-err'), '');
+    });
   });
   initRedeem(); route();
 })();

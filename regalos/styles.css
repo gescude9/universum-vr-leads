@@ -144,3 +144,7 @@ textarea { resize: vertical; }
 .choice::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, .14) 50%, transparent 60%); transform: translateX(-100%); animation: shine 5s ease-in-out infinite; }
 @keyframes shine { 0%, 60% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
 @media (prefers-reduced-motion: reduce) { .sky i, .fan__card, .hero h1, .choice::after, .cardpage canvas { animation: none !important; } }
+
+.lang-btn { background: transparent; font: inherit; font-weight: 800; cursor: pointer; min-width: 48px; }
+.lang-btn:hover { border-color: var(--gold); }
+@media (max-width: 520px) { .tab { padding: 9px 10px; font-size: 13px; } .brand img { height: 32px; } }
