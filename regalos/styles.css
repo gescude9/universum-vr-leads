@@ -148,3 +148,9 @@ textarea { resize: vertical; }
 .lang-btn { background: transparent; font: inherit; font-weight: 800; cursor: pointer; min-width: 48px; }
 .lang-btn:hover { border-color: var(--gold); }
 @media (max-width: 520px) { .tab { padding: 9px 10px; font-size: 13px; } .brand img { height: 32px; } }
+@media (max-width: 600px) {
+  .top { flex-wrap: wrap; row-gap: 10px; padding-top: 12px; padding-bottom: 12px; }
+  .tabs { width: 100%; justify-content: space-between; gap: 6px; }
+  .tabs .tab { flex: 1 1 auto; text-align: center; }
+  .tabs .lang-btn { flex: 0 0 auto; }
+}
