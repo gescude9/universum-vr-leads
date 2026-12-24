@@ -20,7 +20,7 @@
     titanic: 'https://universum-titanic.vercel.app', colosseum: 'https://universum-coliseo.vercel.app',
     bluemoon: 'https://universum-bluemoon.vercel.app', everest: 'https://universum-everest-reservas.vercel.app',
     paraiso: 'https://universum-paraiso.vercel.app', murchison: 'https://universum-murchison.vercel.app',
-    space: 'https://universum-space.vercel.app', gaming: 'https://universum-gaming.vercel.app'
+    gaming: 'https://universum-gaming.vercel.app'
   };
   var MAX_PEOPLE = 10;
   var GC = window.UniGiftCard;
@@ -170,7 +170,7 @@
     $('r-tix').textContent = tx; $('r-tix2').textContent = tx;
     $('r-day').textContent = (g.day_type === 'weekday' ? 'Válida de lunes a jueves' : 'Válida cualquier día') + (g.expires_at ? ' · vence ' + g.expires_at.split('-').reverse().join('/') : '');
     var box = $('r-exps'); box.innerHTML = '';
-    var keys = g.category === 'juegos' ? ['gaming'] : (g.experience ? [g.experience] : ['titanic', 'colosseum', 'bluemoon', 'everest', 'paraiso', 'murchison', 'space']);
+    var keys = g.category === 'juegos' ? ['gaming'] : (g.experience ? [g.experience] : ['titanic', 'colosseum', 'bluemoon', 'everest', 'paraiso', 'murchison']);
     keys.forEach(function (k) {
       var a = document.createElement('a');
       a.href = BOOK[k] + '/?gift=' + encodeURIComponent(g.code);
