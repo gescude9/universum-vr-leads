@@ -170,7 +170,7 @@
     $('r-tix').textContent = tx; $('r-tix2').textContent = tx;
     $('r-day').textContent = (g.day_type === 'weekday' ? 'Válida de lunes a jueves' : 'Válida cualquier día') + (g.expires_at ? ' · vence ' + g.expires_at.split('-').reverse().join('/') : '');
     var box = $('r-exps'); box.innerHTML = '';
-    var keys = g.category === 'juegos' ? ['gaming'] : (g.experience ? [g.experience] : ['titanic', 'colosseum', 'bluemoon', 'everest', 'paraiso', 'murchison']);
+    var keys = g.category === 'juegos' ? ['gaming'] : (g.experience ? [g.experience] : ['titanic', 'colosseum', 'bluemoon', 'everest', 'murchison', 'paraiso']);
     keys.forEach(function (k) {
       var a = document.createElement('a');
       a.href = BOOK[k] + '/?gift=' + encodeURIComponent(g.code);

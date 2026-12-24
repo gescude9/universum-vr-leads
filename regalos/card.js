@@ -14,7 +14,7 @@
     otro:        { a: '#030818', b: '#140a3a', n1: '#4a6bff', n2: '#c04dff', accent: '#9fe3ff', title: 'Un regalo para ti', glyph: 'star' }
   };
 
-  var EXP_NAMES = { titanic: 'Titanic', colosseum: 'Coliseo', bluemoon: 'Blue Moon', everest: 'Everest', paraiso: 'Paraíso Salvaje', murchison: 'Murchison Falls' };
+  var EXP_NAMES = { titanic: 'Titanic', colosseum: 'Gladiador', bluemoon: 'Viaje a la Luna', everest: 'Everest', murchison: 'Aventura Africana', paraiso: 'Paraíso Salvaje' };
 
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
   function ticketsText(category, t) {

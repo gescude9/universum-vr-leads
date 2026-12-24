@@ -3,7 +3,7 @@ import { supabase } from '../supabaseClient'
 
 const SITE = 'https://universum-regalos.vercel.app'
 
-const EXP = { titanic: 'Titanic', colosseum: 'Coliseo', bluemoon: 'Blue Moon', everest: 'Everest', paraiso: 'Paraíso Salvaje', murchison: 'Murchison Falls', gaming: 'Gaming' }
+const EXP = { titanic: 'Titanic', colosseum: 'Gladiador', bluemoon: 'Viaje a la Luna', everest: 'Everest', murchison: 'Aventura Africana', paraiso: 'Paraíso Salvaje', gaming: 'Gaming' }
 const OCC = { navidad: '🎄 Navidad', cumple: '🎂 Cumpleaños', mama: '💐 Mamá', papa: '👔 Papá', amigas: '👯 Amigas', aniversario: '💞 Aniversario', otro: '✨ Regalo' }
 const ESTADOS = {
   pending:   { label: 'Pago pendiente', color: 'var(--amber, #f6ad55)' },
