@@ -45,7 +45,7 @@ h3 { font-size: 24px; margin: 0 0 8px; }
 .choice__icon { font-size: 42px; }
 .choice b { font-size: 20px; }
 .choice span:last-child { color: var(--muted); font-size: 15px; }
-.how { list-style: none; padding: 0; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; max-width: 980px; }
+.how { list-style: none; padding: 0; margin: 26px auto 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; max-width: 980px; }
 .how li { display: flex; gap: 12px; align-items: center; text-align: left; background: var(--panel); border-radius: 16px; padding: 14px 16px; }
 .how b { flex: 0 0 34px; height: 34px; border-radius: 17px; background: var(--gold); color: var(--abyss); display: flex; align-items: center; justify-content: center; }
 .how span { color: var(--muted); font-size: 15px; }
