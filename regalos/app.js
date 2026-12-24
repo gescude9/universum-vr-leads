@@ -181,6 +181,14 @@
     $('redeem-ok').hidden = false;
   }
 
-  GC.ready().then(function () { initBuy(); drawPreview(); });
+  var SAMPLES = {
+    navidad: { occasion: 'navidad', to_name: 'Luis', from_name: 'Ana', message: '¡Que lo disfrutes muchísimo!', category: 'experiencias', day_type: 'any', tickets: { general: 2, kids: 1 }, code: 'GC-NAVI-DAD5' },
+    cumple: { occasion: 'cumple', to_name: 'Sofía', from_name: 'Tus amigas', message: 'Un viaje a otro mundo en tu día.', category: 'juegos', tickets: { general: 4 }, code: 'GC-CUMP-LE26' },
+    amigas: { occasion: 'amigas', to_name: 'Las chicas', from_name: 'Vale', message: 'Plan de amigas, versión VR.', category: 'experiencias', day_type: 'weekday', tickets: { general: 3 }, code: 'GC-AMIG-AS33' }
+  };
+  GC.ready().then(function () {
+    document.querySelectorAll('.fan__card').forEach(function (c) { GC.draw(c, SAMPLES[c.dataset.sample]); });
+    initBuy(); drawPreview();
+  });
   initRedeem(); route();
 })();
