@@ -154,3 +154,6 @@ textarea { resize: vertical; }
   .tabs .tab { flex: 1 1 auto; text-align: center; }
   .tabs .lang-btn { flex: 0 0 auto; }
 }
+
+html, body { overflow-x: hidden; }
+#home { overflow-x: clip; }
